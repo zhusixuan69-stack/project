@@ -1,0 +1,11 @@
+.venv/
+.matplotlib_cache/
+.ipynb_checkpoints/
+__pycache__/
+*.pyc
+
+results/
+results_adv/
+notebook_results/
+
+*.zip
