@@ -30,8 +30,8 @@ function y = spectral_subtraction(x, noise_ref, fs)
         phaseX = angle(Xspec);
 
         post_snr_db = 20 * log10(mean(magX) / (mean(noise_mag) + eps) + eps);
-        over_sub = 1.35 + 1.15 * max(0, min(1, (12 - post_snr_db) / 12));
-        spectral_floor = 0.015 + 0.020 * max(0, min(1, post_snr_db / 12));
+        over_sub = 0.60 + 0.80 * max(0, min(1, (12 - post_snr_db) / 12));
+        spectral_floor = 0.12 + 0.03 * max(0, min(1, post_snr_db / 12));
 
         clean_mag = magX - over_sub * noise_mag;
         clean_mag = max(clean_mag, spectral_floor * noise_mag);
@@ -55,6 +55,7 @@ function y = spectral_subtraction(x, noise_ref, fs)
     nz = win_acc > 1e-10;
     y_acc(nz) = y_acc(nz) ./ win_acc(nz);
     y = y_acc(1:x_len);
+    y = 0.80 * y + 0.20 * x;
 end
 
 function noise_mag = estimate_noise_mag(noise_ref, frame_len, hop, nfft, win)

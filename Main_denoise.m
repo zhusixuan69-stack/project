@@ -65,7 +65,10 @@ scale = sqrt(voice_power / (noise_power * 10^(target_snr_db/10)));
 noise_scaled = noise * scale;
 
 noisy = voice + noise_scaled;
-noisy = noisy / (max(abs(noisy)) + eps);
+mix_peak = max(abs(noisy)) + eps;
+noisy = noisy / mix_peak;
+voice = voice / mix_peak;
+noise_scaled = noise_scaled / mix_peak;
 
 t = (0:N-1)' / fs;
 
@@ -121,7 +124,10 @@ else
     filtered_bp_notch = filtered_bp;
 end
 
-filtered_bp_notch = filtered_bp_notch / (max(abs(filtered_bp_notch)) + eps);
+bp_peak = max(abs(filtered_bp_notch)) + eps;
+if bp_peak > 1
+    filtered_bp_notch = filtered_bp_notch / bp_peak;
+end
 
 % 长度保险统一
 if length(filtered_bp_notch) > N
@@ -134,7 +140,10 @@ end
 % 7. 方法二：频谱减法
 % ==========================
 specsub_out = spectral_subtraction(noisy, noise_scaled, fs);
-specsub_out = specsub_out / (max(abs(specsub_out)) + eps);
+ss_peak = max(abs(specsub_out)) + eps;
+if ss_peak > 1
+    specsub_out = specsub_out / ss_peak;
+end
 
 % 关键修复：强制长度与原始语音一致，避免 plot 报错
 if length(specsub_out) > N
